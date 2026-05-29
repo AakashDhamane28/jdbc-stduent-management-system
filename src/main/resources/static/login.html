@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SMS — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --indigo-900:#1e1b4b;--indigo-800:#312e81;--indigo-700:#3730a3;
+    --indigo-600:#4f46e5;--indigo-500:#6366f1;--indigo-400:#818cf8;
+    --indigo-100:#e0e7ff;--white:#fff;--gray-50:#f8fafc;--gray-100:#f1f5f9;
+    --gray-200:#e2e8f0;--gray-400:#94a3b8;--gray-600:#475569;--gray-800:#1e293b;
+    --green:#10b981;--red:#ef4444;--orange:#f59e0b;
+  }
+  body{
+    font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;
+    background:var(--indigo-900);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;overflow:hidden;
+  }
+  /* Animated gradient orbs */
+  body::before,body::after{
+    content:'';position:absolute;border-radius:50%;filter:blur(80px);opacity:.35;
+    animation:float 8s ease-in-out infinite alternate;
+  }
+  body::before{width:600px;height:600px;background:radial-gradient(circle,#6366f1,#312e81);top:-150px;right:-150px;}
+  body::after {width:500px;height:500px;background:radial-gradient(circle,#8b5cf6,#1e1b4b);bottom:-150px;left:-150px;animation-delay:-4s;}
+  @keyframes float{0%{transform:translate(0,0) scale(1)}100%{transform:translate(30px,20px) scale(1.05)}}
+
+  .card{
+    background:rgba(255,255,255,.07);backdrop-filter:blur(24px);
+    border:1px solid rgba(255,255,255,.15);border-radius:24px;
+    padding:48px 44px;width:100%;max-width:440px;position:relative;z-index:1;
+    box-shadow:0 32px 64px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.15);
+  }
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:36px;}
+  .brand-icon{
+    width:48px;height:48px;background:linear-gradient(135deg,#6366f1,#8b5cf6);
+    border-radius:14px;display:grid;place-items:center;font-size:22px;
+    box-shadow:0 8px 16px rgba(99,102,241,.4);
+  }
+  .brand-text h1{font-size:20px;font-weight:800;color:#fff;letter-spacing:-.3px;}
+  .brand-text p{font-size:12px;color:rgba(255,255,255,.5);margin-top:2px;}
+
+  h2{font-size:26px;font-weight:700;color:#fff;margin-bottom:8px;}
+  .subtitle{font-size:14px;color:rgba(255,255,255,.5);margin-bottom:32px;}
+
+  .field{margin-bottom:20px;}
+  label{display:block;font-size:13px;font-weight:600;color:rgba(255,255,255,.7);margin-bottom:8px;letter-spacing:.3px;}
+  input{
+    width:100%;padding:13px 16px;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.15);border-radius:12px;
+    color:#fff;font-size:15px;font-family:inherit;transition:all .2s;
+    outline:none;
+  }
+  input::placeholder{color:rgba(255,255,255,.3);}
+  input:focus{border-color:#6366f1;background:rgba(99,102,241,.15);box-shadow:0 0 0 3px rgba(99,102,241,.25);}
+
+  .demo-creds{
+    background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);
+    border-radius:12px;padding:14px 16px;margin-bottom:24px;
+  }
+  .demo-creds p{font-size:12px;color:rgba(255,255,255,.6);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+  .cred-row{display:flex;gap:12px;margin-top:6px;}
+  .cred-btn{
+    flex:1;padding:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);
+    border-radius:8px;cursor:pointer;text-align:center;transition:all .2s;
+    color:rgba(255,255,255,.7);font-size:12px;font-family:inherit;
+  }
+  .cred-btn:hover{background:rgba(99,102,241,.3);color:#fff;border-color:rgba(99,102,241,.5);}
+  .cred-btn span{display:block;font-weight:700;font-size:13px;color:#fff;}
+
+  .btn{
+    width:100%;padding:14px;background:linear-gradient(135deg,#6366f1,#8b5cf6);
+    border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:700;
+    font-family:inherit;cursor:pointer;transition:all .2s;letter-spacing:.3px;
+    box-shadow:0 8px 20px rgba(99,102,241,.4);
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(99,102,241,.5);}
+  .btn:active{transform:translateY(0);}
+  .btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+
+  .error{
+    display:none;padding:12px 16px;background:rgba(239,68,68,.15);
+    border:1px solid rgba(239,68,68,.3);border-radius:10px;
+    color:#fca5a5;font-size:13px;margin-bottom:16px;
+  }
+  .spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:8px;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">
+    <div class="brand-icon">🎓</div>
+    <div class="brand-text">
+      <h1>EduManage</h1>
+      <p>Student Management System</p>
+    </div>
+  </div>
+
+  <h2>Welcome back</h2>
+  <p class="subtitle">Sign in to your academic dashboard</p>
+
+  <div class="demo-creds">
+    <p>Quick Login</p>
+    <div class="cred-row">
+      <button class="cred-btn" onclick="fillCreds('admin','admin123')">
+        <span>Admin</span>admin / admin123
+      </button>
+      <button class="cred-btn" onclick="fillCreds('teacher','teacher123')">
+        <span>Teacher</span>teacher / teacher123
+      </button>
+    </div>
+  </div>
+
+  <div id="error" class="error"></div>
+
+  <div class="field">
+    <label>USERNAME</label>
+    <input id="username" type="text" placeholder="Enter your username" autocomplete="username"/>
+  </div>
+  <div class="field">
+    <label>PASSWORD</label>
+    <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password"
+           onkeydown="if(event.key==='Enter')login()"/>
+  </div>
+
+  <button class="btn" id="loginBtn" onclick="login()">Sign In</button>
+</div>
+
+<script>
+  // Auto-redirect if already logged in
+  if (localStorage.getItem('sms_token')) location.href = '/index.html';
+
+  function fillCreds(u, p) {
+    document.getElementById('username').value = u;
+    document.getElementById('password').value = p;
+  }
+
+  async function login() {
+    const btn = document.getElementById('loginBtn');
+    const errEl = document.getElementById('error');
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+
+    errEl.style.display = 'none';
+    if (!username || !password) {
+      showError('Please enter username and password');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Signing in…';
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        localStorage.setItem('sms_token', data.data.token);
+        localStorage.setItem('sms_user', JSON.stringify({
+          username: data.data.username,
+          displayName: data.data.displayName,
+          role: data.data.role
+        }));
+        location.href = '/index.html';
+      } else {
+        showError(data.message || 'Login failed');
+      }
+    } catch (e) {
+      showError('Connection error. Is the server running?');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Sign In';
+    }
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('error');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+</script>
+</body>
+</html>

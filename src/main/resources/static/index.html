@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduManage — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════
+   RESET & VARIABLES
+═══════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#4f46e5;--primary-light:#818cf8;--primary-dark:#3730a3;
+  --primary-bg:#eef2ff;--primary-glow:rgba(79,70,229,.18);
+  --green:#10b981;--green-bg:#d1fae5;--green-dark:#065f46;
+  --orange:#f59e0b;--orange-bg:#fef3c7;--orange-dark:#92400e;
+  --red:#ef4444;--red-bg:#fee2e2;--red-dark:#991b1b;
+  --violet:#7c3aed;--violet-bg:#ede9fe;
+  --cyan:#0891b2;--cyan-bg:#cffafe;
+  --white:#fff;--bg:#f8fafc;--sidebar-bg:#1e1b4b;
+  --card:#fff;--border:#e2e8f0;
+  --text:#0f172a;--text-2:#475569;--text-3:#94a3b8;
+  --radius:14px;--radius-sm:8px;--shadow:0 2px 8px rgba(0,0,0,.07);
+  --shadow-md:0 8px 24px rgba(0,0,0,.10);--shadow-lg:0 20px 48px rgba(0,0,0,.14);
+  --font:'Plus Jakarta Sans',sans-serif;
+  --transition:.18s ease;
+  --sidebar-w:260px;
+}
+html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--text);}
+button{font-family:var(--font);cursor:pointer;}
+input,select,textarea{font-family:var(--font);}
+a{text-decoration:none;}
+
+/* ═══════════════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════════════ */
+.app{display:flex;height:100vh;overflow:hidden;}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;background:var(--sidebar-bg);
+  display:flex;flex-direction:column;
+  transition:width var(--transition);overflow:hidden;
+}
+.sidebar-header{
+  padding:24px 20px 16px;display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.sidebar-logo{
+  width:40px;height:40px;background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  border-radius:10px;display:grid;place-items:center;font-size:18px;flex-shrink:0;
+}
+.sidebar-title{color:#fff;font-size:16px;font-weight:800;line-height:1.2;}
+.sidebar-sub{color:rgba(255,255,255,.4);font-size:11px;}
+
+.nav{flex:1;padding:12px 10px;overflow-y:auto;}
+.nav-section{margin-bottom:4px;padding:0 6px;margin-top:16px;}
+.nav-section:first-child{margin-top:4px;}
+.nav-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.3);padding:0 6px;margin-bottom:6px;}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:11px 12px;
+  border-radius:10px;cursor:pointer;transition:all var(--transition);
+  color:rgba(255,255,255,.55);font-size:14px;font-weight:500;
+  user-select:none;
+}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff;}
+.nav-item.active{background:rgba(99,102,241,.25);color:#a5b4fc;font-weight:600;}
+.nav-item.active .nav-icon{color:#818cf8;}
+.nav-icon{font-size:17px;width:20px;text-align:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:rgba(99,102,241,.4);color:#a5b4fc;font-size:11px;font-weight:700;padding:2px 7px;border-radius:20px;}
+
+.sidebar-footer{
+  padding:16px;border-top:1px solid rgba(255,255,255,.07);
+}
+.user-widget{
+  display:flex;align-items:center;gap:10px;padding:10px;
+  border-radius:10px;background:rgba(255,255,255,.06);cursor:pointer;
+  transition:background var(--transition);
+}
+.user-widget:hover{background:rgba(255,255,255,.1);}
+.user-avatar{
+  width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex-shrink:0;
+}
+.user-name{color:#fff;font-size:13px;font-weight:600;}
+.user-role{color:rgba(255,255,255,.4);font-size:11px;}
+.logout-btn{margin-left:auto;color:rgba(255,255,255,.3);font-size:16px;transition:color var(--transition);}
+.logout-btn:hover{color:#ef4444;}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{
+  height:65px;background:var(--white);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 28px;gap:16px;flex-shrink:0;
+  box-shadow:0 1px 0 var(--border);
+}
+.topbar-title{font-size:18px;font-weight:700;color:var(--text);}
+.topbar-subtitle{font-size:13px;color:var(--text-3);margin-top:2px;}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.search-wrap{position:relative;}
+.search-input{
+  padding:9px 14px 9px 38px;border:1.5px solid var(--border);border-radius:10px;
+  font-size:14px;width:240px;color:var(--text);background:var(--bg);outline:none;
+  transition:all var(--transition);
+}
+.search-input:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px var(--primary-glow);}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-3);font-size:15px;}
+.btn-icon{
+  width:38px;height:38px;border:1.5px solid var(--border);border-radius:10px;
+  background:var(--white);display:grid;place-items:center;font-size:17px;
+  transition:all var(--transition);color:var(--text-2);
+}
+.btn-icon:hover{border-color:var(--primary);background:var(--primary-bg);color:var(--primary);}
+
+/* PAGE CONTENT */
+.content{flex:1;overflow-y:auto;padding:28px;}
+.page{display:none;}
+.page.active{display:block;}
+
+/* ═══════════════════════════════════════════════════
+   STAT CARDS
+═══════════════════════════════════════════════════ */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px;}
+.stat-card{
+  background:var(--card);border-radius:var(--radius);padding:22px;
+  border:1px solid var(--border);box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:16px;position:relative;overflow:hidden;
+  transition:transform var(--transition),box-shadow var(--transition);
+}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);}
+.stat-card::after{
+  content:'';position:absolute;right:-20px;bottom:-20px;
+  width:80px;height:80px;border-radius:50%;opacity:.08;
+}
+.stat-icon{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex-shrink:0;}
+.stat-label{font-size:12px;color:var(--text-3);font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+.stat-value{font-size:28px;font-weight:800;color:var(--text);margin-top:2px;line-height:1;}
+.stat-delta{font-size:12px;color:var(--green);font-weight:600;margin-top:4px;}
+
+.stat-card.indigo .stat-icon{background:var(--primary-bg);color:var(--primary);}
+.stat-card.indigo::after{background:var(--primary);}
+.stat-card.green  .stat-icon{background:var(--green-bg);color:var(--green);}
+.stat-card.green::after{background:var(--green);}
+.stat-card.orange .stat-icon{background:var(--orange-bg);color:var(--orange);}
+.stat-card.orange::after{background:var(--orange);}
+.stat-card.violet .stat-icon{background:var(--violet-bg);color:var(--violet);}
+.stat-card.violet::after{background:var(--violet);}
+.stat-card.red    .stat-icon{background:var(--red-bg);color:var(--red);}
+.stat-card.red::after{background:var(--red);}
+
+/* ═══════════════════════════════════════════════════
+   CARDS / PANELS
+═══════════════════════════════════════════════════ */
+.card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);}
+.card-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 22px;border-bottom:1px solid var(--border);
+}
+.card-title{font-size:15px;font-weight:700;color:var(--text);}
+.card-body{padding:22px;}
+
+/* ═══════════════════════════════════════════════════
+   GRID LAYOUTS
+═══════════════════════════════════════════════════ */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.mb-20{margin-bottom:20px;}
+.mb-24{margin-bottom:24px;}
+
+/* ═══════════════════════════════════════════════════
+   TABLE
+═══════════════════════════════════════════════════ */
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;}
+thead{background:var(--bg);}
+th{padding:12px 16px;text-align:left;font-size:12px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+td{padding:14px 16px;font-size:14px;color:var(--text);border-bottom:1px solid var(--border);}
+tr:last-child td{border-bottom:none;}
+tbody tr{transition:background var(--transition);}
+tbody tr:hover{background:var(--bg);}
+
+/* ═══════════════════════════════════════════════════
+   BADGES / PILLS
+═══════════════════════════════════════════════════ */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
+.badge-green{background:var(--green-bg);color:var(--green-dark);}
+.badge-red{background:var(--red-bg);color:var(--red-dark);}
+.badge-orange{background:var(--orange-bg);color:var(--orange-dark);}
+.badge-indigo{background:var(--primary-bg);color:var(--primary-dark);}
+.badge-violet{background:var(--violet-bg);color:var(--violet);}
+
+/* Grade badges */
+.grade{display:inline-flex;align-items:center;justify-content:center;width:34px;height:24px;border-radius:6px;font-size:12px;font-weight:800;}
+.grade-O{background:#f5f3ff;color:#6d28d9;}
+.grade-Ap{background:#d1fae5;color:#065f46;}
+.grade-A{background:#dbeafe;color:#1e40af;}
+.grade-Bp{background:#cffafe;color:#155e75;}
+.grade-B{background:#fef3c7;color:#92400e;}
+.grade-C{background:#ffedd5;color:#9a3412;}
+.grade-F{background:#fee2e2;color:#991b1b;}
+
+/* ═══════════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════════ */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:10px;font-size:14px;font-weight:600;border:none;transition:all var(--transition);cursor:pointer;}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.3);}
+.btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px);box-shadow:0 6px 16px rgba(79,70,229,.4);}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text-2);}
+.btn-outline:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-bg);}
+.btn-danger{background:var(--red);color:#fff;}
+.btn-danger:hover{background:#dc2626;}
+.btn-green{background:var(--green);color:#fff;}
+.btn-green:hover{background:#059669;}
+.btn-sm{padding:7px 13px;font-size:13px;border-radius:8px;}
+.btn-xs{padding:5px 10px;font-size:12px;border-radius:7px;}
+
+/* ═══════════════════════════════════════════════════
+   FORMS / INPUTS
+═══════════════════════════════════════════════════ */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-grid.cols-3{grid-template-columns:1fr 1fr 1fr;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field.full{grid-column:1/-1;}
+label{font-size:13px;font-weight:600;color:var(--text-2);}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],select,textarea{
+  padding:10px 13px;border:1.5px solid var(--border);border-radius:10px;
+  font-size:14px;color:var(--text);outline:none;width:100%;
+  transition:all var(--transition);background:#fff;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-glow);}
+select{cursor:pointer;}
+
+/* ═══════════════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════════════ */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);
+  z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;
+}
+.overlay.open{display:flex;}
+.modal{
+  background:#fff;border-radius:20px;width:100%;max-width:600px;
+  max-height:90vh;overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:var(--shadow-lg);animation:slideUp .25s ease;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{
+  padding:22px 26px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.modal-title{font-size:17px;font-weight:700;}
+.modal-close{width:32px;height:32px;border:none;background:var(--bg);border-radius:8px;cursor:pointer;font-size:18px;display:grid;place-items:center;color:var(--text-2);transition:all var(--transition);}
+.modal-close:hover{background:var(--red-bg);color:var(--red);}
+.modal-body{padding:26px;overflow-y:auto;}
+.modal-footer{padding:16px 26px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;}
+
+/* ═══════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════ */
+.toast-stack{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px;}
+.toast{
+  display:flex;align-items:center;gap:10px;padding:14px 18px;
+  border-radius:12px;font-size:14px;font-weight:600;box-shadow:var(--shadow-md);
+  background:#fff;border-left:4px solid var(--primary);color:var(--text);
+  animation:toastIn .3s ease;min-width:250px;
+}
+.toast.success{border-left-color:var(--green);}
+.toast.error{border-left-color:var(--red);}
+.toast.warning{border-left-color:var(--orange);}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* ═══════════════════════════════════════════════════
+   EMPTY / LOADER
+═══════════════════════════════════════════════════ */
+.empty{text-align:center;padding:60px 20px;color:var(--text-3);}
+.empty-icon{font-size:48px;margin-bottom:12px;}
+.empty-text{font-size:15px;font-weight:600;color:var(--text-2);}
+.empty-sub{font-size:13px;margin-top:4px;}
+.loader{display:inline-block;width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-block{display:flex;align-items:center;justify-content:center;padding:60px;}
+
+/* ═══════════════════════════════════════════════════
+   DASHBOARD SPECIFIC
+═══════════════════════════════════════════════════ */
+.chart-container{position:relative;height:240px;}
+
+/* Rank table */
+.rank-num{font-weight:800;font-size:16px;}
+.rank-1{color:#f59e0b;}
+.rank-2{color:#94a3b8;}
+.rank-3{color:#cd7c2f;}
+
+/* Progress bar */
+.progress{height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:4px;transition:width .5s ease;}
+
+/* Attendance widget */
+.att-ring-wrap{display:flex;align-items:center;justify-content:center;padding:20px;}
+.att-info{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.att-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px;}
+.att-row:last-child{border-bottom:none;}
+
+/* Subject marks table */
+.marks-subject{display:flex;align-items:center;gap:10px;}
+.marks-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+
+/* Student profile card */
+.profile-hero{
+  background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);
+  border-radius:var(--radius) var(--radius) 0 0;padding:28px;
+  display:flex;align-items:center;gap:20px;
+}
+.profile-avatar{
+  width:64px;height:64px;border-radius:16px;background:rgba(255,255,255,.2);
+  display:grid;place-items:center;font-size:28px;font-weight:800;color:#fff;
+  border:2px solid rgba(255,255,255,.3);flex-shrink:0;
+}
+.profile-name{font-size:20px;font-weight:800;color:#fff;}
+.profile-roll{color:rgba(255,255,255,.7);font-size:14px;margin-top:4px;}
+.profile-class{
+  margin-left:auto;background:rgba(255,255,255,.15);color:#fff;
+  padding:6px 14px;border-radius:8px;font-size:13px;font-weight:700;
+}
+
+/* ═══════════════════════════════════════════════════
+   ATTENDANCE PAGE
+═══════════════════════════════════════════════════ */
+.att-status-good{color:var(--green);font-weight:700;}
+.att-status-warn{color:var(--orange);font-weight:700;}
+.att-status-crit{color:var(--red);font-weight:700;}
+.date-filter{display:flex;align-items:center;gap:10px;}
+
+/* ═══════════════════════════════════════════════════
+   ANALYTICS
+═══════════════════════════════════════════════════ */
+.insight-card{
+  background:linear-gradient(135deg,var(--primary),#7c3aed);
+  border-radius:var(--radius);padding:22px;color:#fff;
+}
+.insight-label{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.5px;font-weight:600;}
+.insight-value{font-size:36px;font-weight:800;margin-top:4px;}
+.insight-sub{font-size:13px;opacity:.7;margin-top:6px;}
+
+/* ═══════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════ */
+@media(max-width:1024px){
+  .grid-2,.grid-3{grid-template-columns:1fr;}
+  .form-grid.cols-3{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:768px){
+  .sidebar{width:60px;}
+  .sidebar-title,.sidebar-sub,.nav-item span,.nav-label,.nav-badge,.user-name,.user-role,.sidebar-header h1{display:none;}
+  .sidebar-header{justify-content:center;padding:20px 10px;}
+  .nav-item{justify-content:center;padding:12px;}
+  .nav-icon{width:auto;}
+  .form-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">🎓</div>
+      <div>
+        <div class="sidebar-title">EduManage</div>
+        <div class="sidebar-sub">v1.0.0</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">
+        <div class="nav-label">Main</div>
+        <div class="nav-item active" onclick="navigate('dashboard')">
+          <span class="nav-icon">📊</span><span>Dashboard</span>
+        </div>
+        <div class="nav-item" onclick="navigate('students')">
+          <span class="nav-icon">👨‍🎓</span><span>Students</span>
+          <span class="nav-badge" id="studentCount">—</span>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Academics</div>
+        <div class="nav-item" onclick="navigate('marks')">
+          <span class="nav-icon">📝</span><span>Marks</span>
+        </div>
+        <div class="nav-item" onclick="navigate('attendance')">
+          <span class="nav-icon">📅</span><span>Attendance</span>
+        </div>
+        <div class="nav-item" onclick="navigate('subjects')">
+          <span class="nav-icon">📚</span><span>Subjects</span>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Insights</div>
+        <div class="nav-item" onclick="navigate('analytics')">
+          <span class="nav-icon">📈</span><span>Analytics</span>
+        </div>
+        <div class="nav-item" onclick="navigate('rankings')">
+          <span class="nav-icon">🏆</span><span>Rankings</span>
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-widget">
+        <div class="user-avatar" id="userInitial">?</div>
+        <div>
+          <div class="user-name" id="userName">Loading…</div>
+          <div class="user-role" id="userRole">—</div>
+        </div>
+        <button class="logout-btn" onclick="logout()" title="Logout">⏏</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div>
+        <div class="topbar-title" id="pageTitle">Dashboard</div>
+        <div class="topbar-subtitle" id="pageSubtitle">Welcome back — here's your overview</div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-wrap" id="globalSearchWrap" style="display:none">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" id="globalSearch" placeholder="Search students…" oninput="globalSearchHandler(this.value)"/>
+        </div>
+        <button class="btn btn-primary btn-sm" id="topbarAction" style="display:none">+ Add</button>
+      </div>
+    </header>
+
+    <!-- PAGES -->
+    <div class="content">
+
+      <!-- ══════════════ DASHBOARD ══════════════ -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid" id="dashStats">
+          <div class="loading-block"><div class="loader"></div></div>
+        </div>
+        <div class="grid-2 mb-20">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">📊 Grade Distribution</span>
+              <span style="font-size:12px;color:var(--text-3)">Final Exam</span>
+            </div>
+            <div class="card-body"><div class="chart-container"><canvas id="gradeChart"></canvas></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">📐 Subject Performance</span>
+              <span style="font-size:12px;color:var(--text-3)">Class Average %</span>
+            </div>
+            <div class="card-body"><div class="chart-container"><canvas id="subjectChart"></canvas></div></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">🏆 Top Performers</span>
+              <button class="btn btn-outline btn-xs" onclick="navigate('rankings')">View All</button>
+            </div>
+            <div class="card-body" id="topPerformersTable" style="padding:0">
+              <div class="loading-block"><div class="loader"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">⚠️ At-Risk Students</span>
+              <span style="font-size:12px;color:var(--text-3)">Attendance &lt;75%</span>
+            </div>
+            <div class="card-body" id="atRiskTable" style="padding:0">
+              <div class="loading-block"><div class="loader"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════ STUDENTS ══════════════ -->
+      <div class="page" id="page-students">
+        <div class="mb-24" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <select id="classFilter" onchange="filterStudentsByClass()" style="width:180px">
+            <option value="">All Classes</option>
+          </select>
+          <span style="margin-left:auto;font-size:13px;color:var(--text-3)" id="studentCountLabel">Loading…</span>
+        </div>
+        <div class="table-wrap card" id="studentsTableWrap">
+          <div class="loading-block"><div class="loader"></div></div>
+        </div>
+      </div>
+
+      <!-- ══════════════ MARKS ══════════════ -->
+      <div class="page" id="page-marks">
+        <div class="mb-24" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <select id="marksStudentSelect" onchange="loadStudentMarks()" style="width:220px">
+            <option value="">Select a student…</option>
+          </select>
+          <select id="marksExamType" onchange="loadStudentMarks()" style="width:160px">
+            <option value="FINAL">Final Exam</option>
+            <option value="MID_TERM">Mid Term</option>
+            <option value="UNIT_TEST">Unit Test</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openAddMarkModal()">+ Add Marks</button>
+        </div>
+        <div id="marksContent">
+          <div class="empty"><div class="empty-icon">📝</div><div class="empty-text">Select a student</div><div class="empty-sub">Choose a student to view their marks</div></div>
+        </div>
+      </div>
+
+      <!-- ══════════════ ATTENDANCE ══════════════ -->
+      <div class="page" id="page-attendance">
+        <div class="mb-24" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <select id="attStudentSelect" onchange="loadStudentAttendance()" style="width:220px">
+            <option value="">Select a student…</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openMarkAttendanceModal()">+ Mark Attendance</button>
+          <button class="btn btn-outline btn-sm" onclick="openBulkAttendanceModal()">Bulk Mark</button>
+        </div>
+        <div id="attendanceContent">
+          <div class="empty"><div class="empty-icon">📅</div><div class="empty-text">Select a student</div><div class="empty-sub">Choose a student to view attendance</div></div>
+        </div>
+      </div>
+
+      <!-- ══════════════ SUBJECTS ══════════════ -->
+      <div class="page" id="page-subjects">
+        <div class="mb-24" style="display:flex;justify-content:flex-end">
+          <button class="btn btn-primary" onclick="openAddSubjectModal()" id="addSubjectBtn">+ Add Subject</button>
+        </div>
+        <div class="table-wrap card" id="subjectsTableWrap">
+          <div class="loading-block"><div class="loader"></div></div>
+        </div>
+      </div>
+
+      <!-- ══════════════ ANALYTICS ══════════════ -->
+      <div class="page" id="page-analytics">
+        <div class="stats-grid mb-24" id="analyticsStats">
+          <div class="loading-block"><div class="loader"></div></div>
+        </div>
+        <div class="grid-2 mb-20">
+          <div class="card">
+            <div class="card-header"><span class="card-title">📊 Pass vs Fail</span></div>
+            <div class="card-body"><div class="chart-container"><canvas id="passfailChart"></canvas></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">📚 Subject Averages</span></div>
+            <div class="card-body"><div class="chart-container"><canvas id="subjectBarChart"></canvas></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">🎓 Grade Distribution Details</span></div>
+          <div class="card-body" id="gradeDetailTable"></div>
+        </div>
+      </div>
+
+      <!-- ══════════════ RANKINGS ══════════════ -->
+      <div class="page" id="page-rankings">
+        <div class="mb-24" style="display:flex;gap:12px;align-items:center">
+          <select id="rankingExamType" onchange="loadRankings()" style="width:180px">
+            <option value="FINAL">Final Exam</option>
+            <option value="MID_TERM">Mid Term</option>
+            <option value="UNIT_TEST">Unit Test</option>
+          </select>
+          <span style="margin-left:auto;font-size:13px;color:var(--text-3)">Ranked by average percentage</span>
+        </div>
+        <div class="table-wrap card" id="rankingsTableWrap">
+          <div class="loading-block"><div class="loader"></div></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /app -->
+
+<!-- ══════════ MODALS ══════════ -->
+
+<!-- Add/Edit Student Modal -->
+<div class="overlay" id="studentModal">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-header">
+      <span class="modal-title" id="studentModalTitle">Add Student</span>
+      <button class="modal-close" onclick="closeModal('studentModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editStudentId"/>
+      <div class="form-grid">
+        <div class="field"><label>Full Name *</label><input type="text" id="s_name" placeholder="Aarav Sharma"/></div>
+        <div class="field"><label>Roll Number *</label><input type="text" id="s_roll" placeholder="R001"/></div>
+        <div class="field"><label>Email</label><input type="email" id="s_email" placeholder="student@school.com"/></div>
+        <div class="field"><label>Phone</label><input type="tel" id="s_phone" placeholder="9876543210"/></div>
+        <div class="field"><label>Class *</label><input type="text" id="s_class" placeholder="10A"/></div>
+        <div class="field"><label>Section</label><input type="text" id="s_section" placeholder="A"/></div>
+        <div class="field"><label>Date of Birth</label><input type="date" id="s_dob"/></div>
+        <div class="field"><label>Guardian Name</label><input type="text" id="s_guardian"/></div>
+        <div class="field"><label>Guardian Phone</label><input type="tel" id="s_guardianPhone"/></div>
+        <div class="field full"><label>Address</label><input type="text" id="s_address" placeholder="Full address"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('studentModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStudent()">💾 Save Student</button>
+    </div>
+  </div>
+</div>
+
+<!-- Student Detail Modal -->
+<div class="overlay" id="studentDetailModal">
+  <div class="modal" style="max-width:720px">
+    <div class="modal-header">
+      <span class="modal-title">Student Profile</span>
+      <button class="modal-close" onclick="closeModal('studentDetailModal')">✕</button>
+    </div>
+    <div class="modal-body" style="padding:0" id="studentDetailBody">
+      <div class="loading-block"><div class="loader"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Mark Modal -->
+<div class="overlay" id="markModal">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-header">
+      <span class="modal-title">Add / Update Marks</span>
+      <button class="modal-close" onclick="closeModal('markModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field full"><label>Student *</label>
+          <select id="m_student"></select>
+        </div>
+        <div class="field full"><label>Subject *</label>
+          <select id="m_subject"></select>
+        </div>
+        <div class="field"><label>Marks Obtained *</label><input type="number" id="m_marks" min="0" placeholder="85"/></div>
+        <div class="field"><label>Max Marks</label><input type="number" id="m_max" value="100" min="1"/></div>
+        <div class="field"><label>Exam Type *</label>
+          <select id="m_exam">
+            <option value="FINAL">Final</option>
+            <option value="MID_TERM">Mid Term</option>
+            <option value="UNIT_TEST">Unit Test</option>
+            <option value="PRACTICAL">Practical</option>
+          </select>
+        </div>
+        <div class="field"><label>Academic Year</label><input type="text" id="m_year" value="2024-25"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('markModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMark()">💾 Save Mark</button>
+    </div>
+  </div>
+</div>
+
+<!-- Attendance Modal -->
+<div class="overlay" id="attendanceModal">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-header">
+      <span class="modal-title">Mark Attendance</span>
+      <button class="modal-close" onclick="closeModal('attendanceModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field full"><label>Student *</label><select id="att_student"></select></div>
+        <div class="field"><label>Date *</label><input type="date" id="att_date"/></div>
+        <div class="field"><label>Status *</label>
+          <select id="att_status" onchange="document.getElementById('att_present').value=this.value==='PRESENT'?'true':'false'">
+            <option value="PRESENT">Present</option>
+            <option value="ABSENT">Absent</option>
+            <option value="LATE">Late</option>
+            <option value="EXCUSED">Excused</option>
+          </select>
+          <input type="hidden" id="att_present" value="true"/>
+        </div>
+        <div class="field full"><label>Remarks</label><input type="text" id="att_remarks" placeholder="Optional remarks"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('attendanceModal')">Cancel</button>
+      <button class="btn btn-green" onclick="saveAttendance()">✅ Mark</button>
+    </div>
+  </div>
+</div>
+
+<!-- Subject Modal -->
+<div class="overlay" id="subjectModal">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-header">
+      <span class="modal-title" id="subjectModalTitle">Add Subject</span>
+      <button class="modal-close" onclick="closeModal('subjectModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editSubjectId"/>
+      <div class="form-grid">
+        <div class="field"><label>Subject Name *</label><input type="text" id="sub_name" placeholder="Mathematics"/></div>
+        <div class="field"><label>Subject Code *</label><input type="text" id="sub_code" placeholder="MATH101"/></div>
+        <div class="field"><label>Max Marks</label><input type="number" id="sub_max" value="100"/></div>
+        <div class="field"><label>Passing Marks</label><input type="number" id="sub_pass" value="40"/></div>
+        <div class="field full"><label>Description</label><input type="text" id="sub_desc" placeholder="Optional"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('subjectModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSubject()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast stack -->
+<div class="toast-stack" id="toastStack"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// GLOBALS
+// ═══════════════════════════════════════════════
+const API = '';
+let token = localStorage.getItem('sms_token');
+let currentUser = JSON.parse(localStorage.getItem('sms_user') || 'null');
+let allStudents = [];
+let allSubjects = [];
+let analyticsData = null;
+let charts = {};
+
+// Auth guard
+if (!token) location.href = '/login.html';
+
+// ═══════════════════════════════════════════════
+// FETCH WRAPPER
+// ═══════════════════════════════════════════════
+async function api(path, opts = {}) {
+  const res = await fetch(API + path, {
+    ...opts,
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + token,
+      ...(opts.headers || {})
+    }
+  });
+  if (res.status === 401) { logout(); return null; }
+  return res.json();
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+const pageTitles = {
+  dashboard: ['Dashboard', 'Welcome back — here\'s your academic overview'],
+  students:  ['Students', 'Manage all enrolled students'],
+  marks:     ['Marks', 'Subject-wise academic performance'],
+  attendance:['Attendance', 'Daily attendance tracking'],
+  subjects:  ['Subjects', 'Manage curriculum subjects'],
+  analytics: ['Analytics', 'Class-wide insights and statistics'],
+  rankings:  ['Rankings', 'Student performance leaderboard']
+};
+
+function navigate(page) {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.querySelector(`.nav-item[onclick="navigate('${page}')"]`).classList.add('active');
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const [title, sub] = pageTitles[page];
+  document.getElementById('pageTitle').textContent = title;
+  document.getElementById('pageSubtitle').textContent = sub;
+
+  // Show global search on students page
+  document.getElementById('globalSearchWrap').style.display = page === 'students' ? '' : 'none';
+
+  // Show add button on students page
+  const topBtn = document.getElementById('topbarAction');
+  if (page === 'students' && isAdmin()) {
+    topBtn.style.display = '';
+    topBtn.textContent = '+ Add Student';
+    topBtn.onclick = () => openAddStudentModal();
+  } else {
+    topBtn.style.display = 'none';
+  }
+
+  // Load page data
+  if (page === 'dashboard') loadDashboard();
+  if (page === 'students') loadStudents();
+  if (page === 'marks') initMarksPage();
+  if (page === 'attendance') initAttendancePage();
+  if (page === 'subjects') loadSubjects();
+  if (page === 'analytics') loadAnalytics();
+  if (page === 'rankings') loadRankings();
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+function isAdmin() { return currentUser?.role === 'ROLE_ADMIN'; }
+
+function initUI() {
+  if (currentUser) {
+    const initials = (currentUser.displayName || currentUser.username)
+      .split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    document.getElementById('userInitial').textContent = initials;
+    document.getElementById('userName').textContent = currentUser.displayName || currentUser.username;
+    document.getElementById('userRole').textContent = isAdmin() ? 'Administrator' : 'Teacher';
+  }
+  loadStudentsCache();
+  loadSubjectsCache();
+  navigate('dashboard');
+}
+
+async function loadStudentsCache() {
+  const res = await api('/api/students');
+  if (res?.success) {
+    allStudents = res.data;
+    document.getElementById('studentCount').textContent = allStudents.length;
+    populateStudentSelects();
+  }
+}
+
+async function loadSubjectsCache() {
+  const res = await api('/api/subjects');
+  if (res?.success) allSubjects = res.data;
+}
+
+// ═══════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════
+async function loadDashboard() {
+  const [statsRes, analyticsRes] = await Promise.all([
+    api('/api/analytics?examType=FINAL'),
+    api('/api/students')
+  ]);
+  if (!statsRes?.success) return;
+  analyticsData = statsRes.data;
+  const students = analyticsRes?.data || [];
+
+  // Stats cards
+  document.getElementById('dashStats').innerHTML = `
+    <div class="stat-card indigo">
+      <div class="stat-icon">👨‍🎓</div>
+      <div>
+        <div class="stat-label">Total Students</div>
+        <div class="stat-value">${analyticsData.totalStudents}</div>
+        <div class="stat-delta">↑ Active this year</div>
+      </div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-icon">✅</div>
+      <div>
+        <div class="stat-label">Pass Rate</div>
+        <div class="stat-value">${analyticsData.passRate}%</div>
+        <div class="stat-delta">${analyticsData.passCount} students passed</div>
+      </div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-icon">📐</div>
+      <div>
+        <div class="stat-label">Class Average</div>
+        <div class="stat-value">${analyticsData.classAverage}%</div>
+        <div class="stat-delta">${gradeLabel(analyticsData.classAverage)} grade avg</div>
+      </div>
+    </div>
+    <div class="stat-card violet">
+      <div class="stat-icon">📅</div>
+      <div>
+        <div class="stat-label">Avg Attendance</div>
+        <div class="stat-value">${analyticsData.classAttendanceAverage}%</div>
+        <div class="stat-delta">${analyticsData.lowAttendanceCount} students &lt;75%</div>
+      </div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-icon">⚠️</div>
+      <div>
+        <div class="stat-label">Failed</div>
+        <div class="stat-value">${analyticsData.failCount}</div>
+        <div class="stat-delta">Need intervention</div>
+      </div>
+    </div>
+  `;
+
+  renderGradeChart(analyticsData.gradeDistribution);
+  renderSubjectChart(analyticsData.subjectAverages);
+  renderTopPerformers(analyticsData.topPerformers?.slice(0, 5));
+  renderAtRisk(students);
+}
+
+function renderGradeChart(dist) {
+  const ctx = document.getElementById('gradeChart');
+  if (!ctx) return;
+  if (charts.grade) charts.grade.destroy();
+  const grades = Object.keys(dist);
+  const colors = ['#7c3aed','#10b981','#2563eb','#0891b2','#d97706','#ea580c','#ef4444'];
+  charts.grade = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: grades,
+      datasets: [{ data: Object.values(dist), backgroundColor: colors, borderWidth: 2, borderColor: '#fff' }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'right', labels: { font: { size: 12, family: 'Plus Jakarta Sans' }, boxWidth: 14 } } }
+    }
+  });
+}
+
+function renderSubjectChart(subjectAvgs) {
+  const ctx = document.getElementById('subjectChart');
+  if (!ctx) return;
+  if (charts.subject) charts.subject.destroy();
+  const labels = Object.keys(subjectAvgs);
+  const data = Object.values(subjectAvgs);
+  charts.subject = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Avg %',
+        data,
+        backgroundColor: 'rgba(79,70,229,.8)',
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, max: 100, grid: { color: '#f1f5f9' },
+             ticks: { font: { size: 11, family: 'Plus Jakarta Sans' } } },
+        x: { grid: { display: false }, ticks: { font: { size: 11, family: 'Plus Jakarta Sans' } } }
+      }
+    }
+  });
+}
+
+function renderTopPerformers(performers) {
+  const el = document.getElementById('topPerformersTable');
+  if (!performers?.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">🏆</div><div class="empty-text">No data yet</div></div>'; return; }
+  el.innerHTML = `<table><thead><tr><th>Rank</th><th>Student</th><th>Average</th><th>Grade</th></tr></thead>
+  <tbody>${performers.map(p => `
+    <tr>
+      <td><span class="rank-num rank-${p.rank}">${p.rank <= 3 ? ['🥇','🥈','🥉'][p.rank-1] : '#'+p.rank}</span></td>
+      <td><strong>${p.studentName}</strong><br><small style="color:var(--text-3)">${p.rollNumber}</small></td>
+      <td><strong>${p.averagePercentage}%</strong></td>
+      <td>${gradeBadge(p.grade)}</td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+function renderAtRisk(students) {
+  const el = document.getElementById('atRiskTable');
+  const atRisk = students.filter(s => s.attendancePercentage < 75);
+  if (!atRisk.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">🎉</div><div class="empty-text">All students have good attendance!</div></div>';
+    return;
+  }
+  el.innerHTML = `<table><thead><tr><th>Student</th><th>Attendance</th><th>Status</th></tr></thead>
+  <tbody>${atRisk.map(s => `
+    <tr>
+      <td><strong>${s.name}</strong><br><small style="color:var(--text-3)">${s.rollNumber}</small></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="progress-fill" style="width:${s.attendancePercentage}%;background:${s.attendancePercentage<60?'var(--red)':'var(--orange)'}"></div>
+          <span>${s.attendancePercentage}%</span>
+        </div>
+      </td>
+      <td><span class="badge ${s.attendancePercentage<60?'badge-red':'badge-orange'}">${s.attendancePercentage<60?'Critical':'Warning'}</span></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+// ═══════════════════════════════════════════════
+// STUDENTS PAGE
+// ═══════════════════════════════════════════════
+async function loadStudents() {
+  const res = await api('/api/students');
+  if (!res?.success) return;
+  allStudents = res.data;
+  document.getElementById('studentCount').textContent = allStudents.length;
+  populateStudentSelects();
+
+  // Populate class filter
+  const classes = [...new Set(allStudents.map(s => s.className))].sort();
+  const cf = document.getElementById('classFilter');
+  const curVal = cf.value;
+  cf.innerHTML = '<option value="">All Classes</option>' +
+    classes.map(c => `<option value="${c}" ${c===curVal?'selected':''}>${c}</option>`).join('');
+
+  renderStudentsTable(allStudents);
+}
+
+function filterStudentsByClass() {
+  const cls = document.getElementById('classFilter').value;
+  const filtered = cls ? allStudents.filter(s => s.className === cls) : allStudents;
+  renderStudentsTable(filtered);
+}
+
+function renderStudentsTable(students) {
+  document.getElementById('studentCountLabel').textContent = `${students.length} students`;
+  if (!students.length) {
+    document.getElementById('studentsTableWrap').innerHTML =
+      '<div class="empty"><div class="empty-icon">👨‍🎓</div><div class="empty-text">No students found</div></div>';
+    return;
+  }
+  document.getElementById('studentsTableWrap').innerHTML = `
+    <table>
+      <thead><tr>
+        <th>Roll No.</th><th>Name</th><th>Class</th><th>Avg Marks</th><th>Grade</th><th>Attendance</th><th>Status</th>
+        ${isAdmin() ? '<th>Actions</th>' : ''}
+      </tr></thead>
+      <tbody>${students.map(s => `
+        <tr>
+          <td><code style="background:var(--bg);padding:2px 8px;border-radius:6px;font-size:13px">${s.rollNumber}</code></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0">${s.name[0]}</div>
+              <div>
+                <div style="font-weight:600">${s.name}</div>
+                <div style="font-size:12px;color:var(--text-3)">${s.email || '—'}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-indigo">${s.className}${s.section?'-'+s.section:''}</span></td>
+          <td><strong>${s.averageMarks || 0}%</strong></td>
+          <td>${gradeBadge(s.grade)}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="progress" style="width:60px"><div class="progress-fill" style="width:${s.attendancePercentage||0}%;background:${attColor(s.attendancePercentage)}"></div></div>
+              <span style="font-size:13px;font-weight:600">${s.attendancePercentage||0}%</span>
+            </div>
+          </td>
+          <td><span class="badge ${s.passedOverall?'badge-green':'badge-red'}">${s.passedOverall?'Pass':'Fail'}</span></td>
+          ${isAdmin() ? `<td>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-outline btn-xs" onclick="viewStudent(${s.id})">👁 View</button>
+              <button class="btn btn-outline btn-xs" onclick="openEditStudentModal(${s.id})">✏️</button>
+              <button class="btn btn-danger btn-xs" onclick="deleteStudent(${s.id},'${s.name}')">🗑</button>
+            </div>
+          </td>` : `<td><button class="btn btn-outline btn-xs" onclick="viewStudent(${s.id})">👁 View</button></td>`}
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+function globalSearchHandler(q) {
+  if (!q) { renderStudentsTable(allStudents); return; }
+  const lower = q.toLowerCase();
+  const filtered = allStudents.filter(s =>
+    s.name.toLowerCase().includes(lower) ||
+    s.rollNumber.toLowerCase().includes(lower) ||
+    (s.email || '').toLowerCase().includes(lower));
+  renderStudentsTable(filtered);
+}
+
+async function viewStudent(id) {
+  openModal('studentDetailModal');
+  document.getElementById('studentDetailBody').innerHTML = '<div class="loading-block"><div class="loader"></div></div>';
+  const res = await api('/api/students/' + id);
+  if (!res?.success) return;
+  const s = res.data;
+  const attSummary = await api('/api/attendance/student/' + id + '/summary');
+  const att = attSummary?.data || {};
+
+  document.getElementById('studentDetailBody').innerHTML = `
+    <div class="profile-hero">
+      <div class="profile-avatar">${s.name[0]}</div>
+      <div>
+        <div class="profile-name">${s.name}</div>
+        <div class="profile-roll">${s.rollNumber} · ${s.email || 'No email'}</div>
+      </div>
+      <div class="profile-class">${s.className}${s.section?'-'+s.section:''}</div>
+    </div>
+    <div style="padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div>
+        <div style="font-size:13px;font-weight:700;color:var(--text-3);margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px">Academic Performance</div>
+        <div class="att-info">
+          <div class="att-row"><span>Average Marks</span><strong>${s.averageMarks}%</strong></div>
+          <div class="att-row"><span>Grade</span>${gradeBadge(s.grade)}</div>
+          <div class="att-row"><span>Overall Status</span><span class="badge ${s.passedOverall?'badge-green':'badge-red'}">${s.passedOverall?'PASS':'FAIL'}</span></div>
+          ${s.failedSubjects?.length ? `<div class="att-row"><span>Failed Subjects</span><span style="color:var(--red);font-size:12px">${s.failedSubjects.join(', ')}</span></div>` : ''}
+        </div>
+        <div style="margin-top:16px">
+          <div style="font-size:13px;font-weight:700;color:var(--text-3);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">Subject Marks</div>
+          ${Object.entries(s.subjectMarks || {}).map(([sub, pct]) => `
+            <div style="margin-bottom:10px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px">
+                <span>${sub}</span><strong>${pct}%</strong>
+              </div>
+              <div class="progress"><div class="progress-fill" style="width:${pct}%;background:${pct>=60?'var(--green)':pct>=40?'var(--orange)':'var(--red)'}"></div></div>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:700;color:var(--text-3);margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px">Attendance</div>
+        <div class="att-info">
+          <div class="att-row"><span>Total Days</span><strong>${att.totalDays || 0}</strong></div>
+          <div class="att-row"><span>Present</span><strong style="color:var(--green)">${att.presentDays || 0}</strong></div>
+          <div class="att-row"><span>Absent</span><strong style="color:var(--red)">${att.absentDays || 0}</strong></div>
+          <div class="att-row"><span>Percentage</span>
+            <strong class="${att.percentage>=75?'att-status-good':att.percentage>=60?'att-status-warn':'att-status-crit'}">${att.percentage || 0}%</strong>
+          </div>
+          <div class="att-row"><span>Status</span>
+            <span class="badge ${att.status==='GOOD'?'badge-green':att.status==='WARNING'?'badge-orange':'badge-red'}">${att.status||'—'}</span>
+          </div>
+        </div>
+        <div style="font-size:13px;font-weight:700;color:var(--text-3);margin:16px 0 10px;text-transform:uppercase;letter-spacing:.5px">Personal Info</div>
+        <div class="att-info">
+          <div class="att-row"><span>Phone</span>${s.phone || '—'}</div>
+          <div class="att-row"><span>Guardian</span>${s.guardianName || '—'}</div>
+          <div class="att-row"><span>Guardian Phone</span>${s.guardianPhone || '—'}</div>
+          <div class="att-row"><span>Address</span><span style="font-size:12px">${s.address || '—'}</span></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function openAddStudentModal() {
+  document.getElementById('studentModalTitle').textContent = 'Add New Student';
+  document.getElementById('editStudentId').value = '';
+  ['s_name','s_roll','s_email','s_phone','s_class','s_section','s_dob','s_guardian','s_guardianPhone','s_address']
+    .forEach(id => document.getElementById(id).value = '');
+  openModal('studentModal');
+}
+
+async function openEditStudentModal(id) {
+  const res = await api('/api/students/' + id);
+  if (!res?.success) return;
+  const s = res.data;
+  document.getElementById('studentModalTitle').textContent = 'Edit Student';
+  document.getElementById('editStudentId').value = id;
+  document.getElementById('s_name').value = s.name || '';
+  document.getElementById('s_roll').value = s.rollNumber || '';
+  document.getElementById('s_email').value = s.email || '';
+  document.getElementById('s_phone').value = s.phone || '';
+  document.getElementById('s_class').value = s.className || '';
+  document.getElementById('s_section').value = s.section || '';
+  document.getElementById('s_dob').value = s.dateOfBirth || '';
+  document.getElementById('s_guardian').value = s.guardianName || '';
+  document.getElementById('s_guardianPhone').value = s.guardianPhone || '';
+  document.getElementById('s_address').value = s.address || '';
+  openModal('studentModal');
+}
+
+async function saveStudent() {
+  const id = document.getElementById('editStudentId').value;
+  const body = {
+    name: document.getElementById('s_name').value.trim(),
+    rollNumber: document.getElementById('s_roll').value.trim(),
+    email: document.getElementById('s_email').value.trim() || null,
+    phone: document.getElementById('s_phone').value.trim() || null,
+    className: document.getElementById('s_class').value.trim(),
+    section: document.getElementById('s_section').value.trim() || null,
+    dateOfBirth: document.getElementById('s_dob').value || null,
+    guardianName: document.getElementById('s_guardian').value.trim() || null,
+    guardianPhone: document.getElementById('s_guardianPhone').value.trim() || null,
+    address: document.getElementById('s_address').value.trim() || null,
+  };
+  if (!body.name || !body.rollNumber || !body.className) { toast('Please fill required fields','warning'); return; }
+
+  const url = id ? `/api/students/${id}` : '/api/students';
+  const method = id ? 'PUT' : 'POST';
+  const res = await api(url, { method, body: JSON.stringify(body) });
+  if (res?.success) {
+    toast(id ? 'Student updated!' : 'Student added!', 'success');
+    closeModal('studentModal');
+    loadStudents();
+    loadStudentsCache();
+  } else {
+    toast(res?.message || 'Failed to save student', 'error');
+  }
+}
+
+async function deleteStudent(id, name) {
+  if (!confirm(`Deactivate student "${name}"?`)) return;
+  const res = await api('/api/students/' + id, { method: 'DELETE' });
+  if (res?.success) { toast('Student deactivated', 'success'); loadStudents(); loadStudentsCache(); }
+  else toast(res?.message || 'Failed', 'error');
+}
+
+// ═══════════════════════════════════════════════
+// MARKS PAGE
+// ═══════════════════════════════════════════════
+function initMarksPage() {
+  populateStudentSelects();
+}
+
+async function loadStudentMarks() {
+  const studentId = document.getElementById('marksStudentSelect').value;
+  const examType = document.getElementById('marksExamType').value;
+  if (!studentId) return;
+
+  const res = await api(`/api/marks/student/${studentId}/${examType}`);
+  if (!res?.success) return;
+  const marks = res.data;
+  const el = document.getElementById('marksContent');
+
+  if (!marks.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">No marks recorded</div><div class="empty-sub">Add marks using the button above</div></div>';
+    return;
+  }
+
+  const total = marks.reduce((s, m) => s + m.marksObtained, 0);
+  const maxTotal = marks.reduce((s, m) => s + m.maxMarks, 0);
+  const avg = maxTotal ? (total / maxTotal * 100).toFixed(1) : 0;
+  const grade = gradeLabel(parseFloat(avg));
+  const failed = marks.filter(m => !m.passed).map(m => m.subjectName);
+
+  el.innerHTML = `
+    <div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);border-radius:var(--radius);padding:20px 24px;margin-bottom:20px;display:flex;gap:24px;flex-wrap:wrap">
+      <div><div style="color:rgba(255,255,255,.6);font-size:12px;text-transform:uppercase;letter-spacing:.5px">Total Score</div><div style="color:#fff;font-size:28px;font-weight:800">${total}/${maxTotal}</div></div>
+      <div><div style="color:rgba(255,255,255,.6);font-size:12px;text-transform:uppercase;letter-spacing:.5px">Average</div><div style="color:#fff;font-size:28px;font-weight:800">${avg}%</div></div>
+      <div><div style="color:rgba(255,255,255,.6);font-size:12px;text-transform:uppercase;letter-spacing:.5px">Grade</div><div style="color:#fff;font-size:28px;font-weight:800">${grade}</div></div>
+      <div><div style="color:rgba(255,255,255,.6);font-size:12px;text-transform:uppercase;letter-spacing:.5px">Status</div><div style="font-size:18px;font-weight:800;margin-top:4px"><span style="background:rgba(255,255,255,.15);padding:4px 14px;border-radius:20px;color:#fff">${failed.length===0?'✅ PASS':'❌ FAIL'}</span></div></div>
+    </div>
+    <div class="table-wrap card">
+      <table>
+        <thead><tr><th>Subject</th><th>Marks</th><th>Max</th><th>Percentage</th><th>Grade</th><th>Status</th></tr></thead>
+        <tbody>${marks.map(m => `
+          <tr>
+            <td><strong>${m.subjectName}</strong> <small style="color:var(--text-3)">(${m.subjectCode})</small></td>
+            <td><strong>${m.marksObtained}</strong></td>
+            <td>${m.maxMarks}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="progress" style="width:80px"><div class="progress-fill" style="width:${m.percentage}%;background:${m.percentage>=60?'var(--green)':m.percentage>=40?'var(--orange)':'var(--red)'}"></div></div>
+                <span>${m.percentage}%</span>
+              </div>
+            </td>
+            <td>${gradeBadge(m.grade)}</td>
+            <td><span class="badge ${m.passed?'badge-green':'badge-red'}">${m.passed?'Pass':'Fail'}</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function openAddMarkModal() {
+  populateStudentSelects();
+  document.getElementById('m_marks').value = '';
+  document.getElementById('m_max').value = '100';
+  openModal('markModal');
+}
+
+async function saveMark() {
+  const body = {
+    studentId: parseInt(document.getElementById('m_student').value),
+    subjectId: parseInt(document.getElementById('m_subject').value),
+    marksObtained: parseFloat(document.getElementById('m_marks').value),
+    maxMarks: parseInt(document.getElementById('m_max').value),
+    examType: document.getElementById('m_exam').value,
+    academicYear: document.getElementById('m_year').value,
+  };
+  if (!body.studentId || !body.subjectId || isNaN(body.marksObtained)) { toast('Fill all required fields','warning'); return; }
+  const res = await api('/api/marks', { method: 'POST', body: JSON.stringify(body) });
+  if (res?.success) {
+    toast('Mark saved!', 'success');
+    closeModal('markModal');
+    loadStudentMarks();
+    loadStudentsCache();
+  } else toast(res?.message || 'Error saving mark', 'error');
+}
+
+// ═══════════════════════════════════════════════
+// ATTENDANCE PAGE
+// ═══════════════════════════════════════════════
+function initAttendancePage() {
+  populateStudentSelects();
+}
+
+async function loadStudentAttendance() {
+  const studentId = document.getElementById('attStudentSelect').value;
+  if (!studentId) return;
+
+  const [attRes, sumRes] = await Promise.all([
+    api(`/api/attendance/student/${studentId}`),
+    api(`/api/attendance/student/${studentId}/summary`)
+  ]);
+  if (!attRes?.success) return;
+  const records = attRes.data;
+  const summary = sumRes?.data || {};
+  const el = document.getElementById('attendanceContent');
+
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px">
+      <div class="stat-card indigo"><div class="stat-icon">📅</div><div><div class="stat-label">Total Days</div><div class="stat-value">${summary.totalDays||0}</div></div></div>
+      <div class="stat-card green"><div class="stat-icon">✅</div><div><div class="stat-label">Present</div><div class="stat-value">${summary.presentDays||0}</div></div></div>
+      <div class="stat-card red"><div class="stat-icon">❌</div><div><div class="stat-label">Absent</div><div class="stat-value">${summary.absentDays||0}</div></div></div>
+      <div class="stat-card ${summary.percentage>=75?'green':summary.percentage>=60?'orange':'red'}">
+        <div class="stat-icon">${summary.percentage>=75?'😊':summary.percentage>=60?'😐':'😟'}</div>
+        <div><div class="stat-label">Attendance %</div><div class="stat-value">${summary.percentage||0}%</div></div>
+      </div>
+    </div>
+    ${records.length ? `
+    <div class="table-wrap card">
+      <table>
+        <thead><tr><th>Date</th><th>Status</th><th>Subject</th><th>Remarks</th></tr></thead>
+        <tbody>${records.slice(0, 50).map(a => `
+          <tr>
+            <td><strong>${a.date}</strong></td>
+            <td><span class="badge ${a.present?'badge-green':a.status==='LATE'?'badge-orange':'badge-red'}">${a.status}</span></td>
+            <td>${a.subjectName || '—'}</td>
+            <td style="color:var(--text-3)">${a.remarks || '—'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>` : '<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">No attendance records</div></div>'}`;
+}
+
+function openMarkAttendanceModal() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('att_date').value = today;
+  document.getElementById('att_status').value = 'PRESENT';
+  document.getElementById('att_present').value = 'true';
+  document.getElementById('att_remarks').value = '';
+  openModal('attendanceModal');
+}
+
+async function saveAttendance() {
+  const studentId = parseInt(document.getElementById('att_student').value);
+  const date = document.getElementById('att_date').value;
+  const status = document.getElementById('att_status').value;
+  if (!studentId || !date) { toast('Fill all required fields','warning'); return; }
+
+  const body = {
+    studentId, date,
+    present: status === 'PRESENT' || status === 'LATE',
+    status,
+    remarks: document.getElementById('att_remarks').value,
+    academicYear: '2024-25'
+  };
+  const res = await api('/api/attendance', { method: 'POST', body: JSON.stringify(body) });
+  if (res?.success) {
+    toast('Attendance marked!', 'success');
+    closeModal('attendanceModal');
+    loadStudentAttendance();
+    loadStudentsCache();
+  } else toast(res?.message || 'Error', 'error');
+}
+
+function openBulkAttendanceModal() {
+  toast('Bulk attendance: select student and mark one-by-one for now', 'warning');
+}
+
+// ═══════════════════════════════════════════════
+// SUBJECTS PAGE
+// ═══════════════════════════════════════════════
+async function loadSubjects() {
+  const res = await api('/api/subjects');
+  if (!res?.success) return;
+  allSubjects = res.data;
+  const el = document.getElementById('subjectsTableWrap');
+  if (!allSubjects.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📚</div><div class="empty-text">No subjects yet</div></div>';
+    return;
+  }
+  el.innerHTML = `
+    <table>
+      <thead><tr><th>Code</th><th>Name</th><th>Max Marks</th><th>Passing Marks</th><th>Description</th>${isAdmin()?'<th>Actions</th>':''}</tr></thead>
+      <tbody>${allSubjects.map(s => `
+        <tr>
+          <td><code style="background:var(--bg);padding:2px 8px;border-radius:6px">${s.code}</code></td>
+          <td><strong>${s.name}</strong></td>
+          <td>${s.maxMarks}</td>
+          <td>${s.passingMarks}</td>
+          <td style="color:var(--text-3)">${s.description || '—'}</td>
+          ${isAdmin()?`<td><div style="display:flex;gap:6px">
+            <button class="btn btn-outline btn-xs" onclick="openEditSubjectModal(${s.id},'${s.name}','${s.code}',${s.maxMarks},${s.passingMarks},'${s.description||''}')">✏️</button>
+            <button class="btn btn-danger btn-xs" onclick="deleteSubject(${s.id},'${s.name}')">🗑</button>
+          </div></td>`:''}
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+  document.getElementById('addSubjectBtn').style.display = isAdmin() ? '' : 'none';
+  populateSubjectSelects();
+}
+
+function openAddSubjectModal() {
+  document.getElementById('subjectModalTitle').textContent = 'Add Subject';
+  document.getElementById('editSubjectId').value = '';
+  ['sub_name','sub_code','sub_desc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('sub_max').value = '100';
+  document.getElementById('sub_pass').value = '40';
+  openModal('subjectModal');
+}
+
+function openEditSubjectModal(id, name, code, max, pass, desc) {
+  document.getElementById('subjectModalTitle').textContent = 'Edit Subject';
+  document.getElementById('editSubjectId').value = id;
+  document.getElementById('sub_name').value = name;
+  document.getElementById('sub_code').value = code;
+  document.getElementById('sub_max').value = max;
+  document.getElementById('sub_pass').value = pass;
+  document.getElementById('sub_desc').value = desc;
+  openModal('subjectModal');
+}
+
+async function saveSubject() {
+  const id = document.getElementById('editSubjectId').value;
+  const body = {
+    name: document.getElementById('sub_name').value.trim(),
+    code: document.getElementById('sub_code').value.trim(),
+    maxMarks: parseInt(document.getElementById('sub_max').value),
+    passingMarks: parseInt(document.getElementById('sub_pass').value),
+    description: document.getElementById('sub_desc').value.trim() || null
+  };
+  if (!body.name || !body.code) { toast('Name and code required','warning'); return; }
+  const url = id ? `/api/subjects/${id}` : '/api/subjects';
+  const res = await api(url, { method: id ? 'PUT' : 'POST', body: JSON.stringify(body) });
+  if (res?.success) { toast('Subject saved!','success'); closeModal('subjectModal'); loadSubjects(); }
+  else toast(res?.message || 'Error', 'error');
+}
+
+async function deleteSubject(id, name) {
+  if (!confirm(`Delete subject "${name}"?`)) return;
+  const res = await api('/api/subjects/' + id, { method: 'DELETE' });
+  if (res?.success) { toast('Subject deleted', 'success'); loadSubjects(); }
+  else toast(res?.message || 'Error', 'error');
+}
+
+// ═══════════════════════════════════════════════
+// ANALYTICS PAGE
+// ═══════════════════════════════════════════════
+async function loadAnalytics() {
+  const res = await api('/api/analytics?examType=FINAL');
+  if (!res?.success) return;
+  const d = res.data;
+
+  document.getElementById('analyticsStats').innerHTML = `
+    <div class="insight-card">
+      <div class="insight-label">Class Average</div>
+      <div class="insight-value">${d.classAverage}%</div>
+      <div class="insight-sub">Grade: ${gradeLabel(d.classAverage)}</div>
+    </div>
+    <div class="stat-card green"><div class="stat-icon">✅</div><div><div class="stat-label">Pass Rate</div><div class="stat-value">${d.passRate}%</div><div class="stat-delta">${d.passCount}/${d.totalStudents} students</div></div></div>
+    <div class="stat-card orange"><div class="stat-icon">📅</div><div><div class="stat-label">Avg Attendance</div><div class="stat-value">${d.classAttendanceAverage}%</div><div class="stat-delta">${d.lowAttendanceCount} below 75%</div></div></div>
+    <div class="stat-card red"><div class="stat-icon">❌</div><div><div class="stat-label">Failed</div><div class="stat-value">${d.failCount}</div><div class="stat-delta">Need support</div></div></div>
+  `;
+
+  // Pass/Fail chart
+  if (charts.passfail) charts.passfail.destroy();
+  charts.passfail = new Chart(document.getElementById('passfailChart'), {
+    type: 'pie',
+    data: {
+      labels: ['Pass', 'Fail'],
+      datasets: [{ data: [d.passCount, d.failCount], backgroundColor: ['#10b981', '#ef4444'], borderWidth: 3, borderColor: '#fff' }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+  });
+
+  // Subject bar chart
+  if (charts.subjectBar) charts.subjectBar.destroy();
+  const subLabels = Object.keys(d.subjectAverages || {});
+  const subData = Object.values(d.subjectAverages || {});
+  charts.subjectBar = new Chart(document.getElementById('subjectBarChart'), {
+    type: 'bar',
+    data: {
+      labels: subLabels,
+      datasets: [{ label: 'Average %', data: subData, backgroundColor: subLabels.map((_,i)=>['#4f46e5','#10b981','#f59e0b','#0891b2','#7c3aed'][i%5]), borderRadius: 8 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { y: { max: 100, beginAtZero: true }, x: { grid: { display: false } } } }
+  });
+
+  // Grade distribution table
+  const gradeColors = { O:'#7c3aed', 'A+':'#059669', A:'#2563eb', 'B+':'#0891b2', B:'#d97706', C:'#ea580c', F:'#ef4444' };
+  document.getElementById('gradeDetailTable').innerHTML = `
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      ${Object.entries(d.gradeDistribution || {}).map(([g, count]) => `
+        <div style="flex:1;min-width:100px;background:var(--bg);border-radius:10px;padding:16px;text-align:center;border:1px solid var(--border)">
+          <div style="font-size:22px;font-weight:800;color:${gradeColors[g]}">${g}</div>
+          <div style="font-size:28px;font-weight:800;color:var(--text);margin:4px 0">${count}</div>
+          <div style="font-size:12px;color:var(--text-3)">students</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════
+// RANKINGS PAGE
+// ═══════════════════════════════════════════════
+async function loadRankings() {
+  const examType = document.getElementById('rankingExamType')?.value || 'FINAL';
+  const res = await api('/api/students/rankings?examType=' + examType);
+  if (!res?.success) return;
+  const rankings = res.data;
+  const el = document.getElementById('rankingsTableWrap');
+  if (!rankings.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📊</div><div class="empty-text">No ranking data</div><div class="empty-sub">Add marks to see rankings</div></div>';
+    return;
+  }
+  el.innerHTML = `
+    <table>
+      <thead><tr><th>Rank</th><th>Student</th><th>Average %</th><th>Grade</th><th>Medal</th></tr></thead>
+      <tbody>${rankings.map(r => `
+        <tr style="${r.rank<=3?'background:linear-gradient(90deg,rgba(245,158,11,.05),transparent)':''}">
+          <td><span class="rank-num ${r.rank<=3?'rank-'+r.rank:''}">${r.rank<=3?['🥇','🥈','🥉'][r.rank-1]:'#'+r.rank}</span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:34px;height:34px;border-radius:50%;background:${r.rank===1?'linear-gradient(135deg,#f59e0b,#d97706)':r.rank===2?'linear-gradient(135deg,#94a3b8,#64748b)':r.rank===3?'linear-gradient(135deg,#cd7c2f,#a0522d)':'linear-gradient(135deg,#6366f1,#8b5cf6)'};display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px">${r.studentName[0]}</div>
+              <div>
+                <div style="font-weight:600">${r.studentName}</div>
+                <div style="font-size:12px;color:var(--text-3)">${r.rollNumber}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="progress" style="width:100px"><div class="progress-fill" style="width:${r.averagePercentage}%;background:${r.averagePercentage>=60?'var(--green)':r.averagePercentage>=40?'var(--orange)':'var(--red)'}"></div></div>
+              <strong>${r.averagePercentage}%</strong>
+            </div>
+          </td>
+          <td>${gradeBadge(r.grade)}</td>
+          <td>${r.rank===1?'🥇':r.rank===2?'🥈':r.rank===3?'🥉':r.rank<=10?'⭐':'—'}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+// ═══════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════
+function populateStudentSelects() {
+  const selects = ['marksStudentSelect','attStudentSelect','m_student','att_student'];
+  selects.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const curVal = el.value;
+    el.innerHTML = '<option value="">Select student…</option>' +
+      allStudents.map(s => `<option value="${s.id}" ${s.id==curVal?'selected':''}>${s.name} (${s.rollNumber})</option>`).join('');
+  });
+  const subSelects = ['m_subject'];
+  subSelects.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = '<option value="">Select subject…</option>' +
+      allSubjects.map(s => `<option value="${s.id}">${s.name} (${s.code})</option>`).join('');
+  });
+}
+
+function populateSubjectSelects() {
+  const el = document.getElementById('m_subject');
+  if (!el) return;
+  el.innerHTML = '<option value="">Select subject…</option>' +
+    allSubjects.map(s => `<option value="${s.id}">${s.name} (${s.code})</option>`).join('');
+}
+
+function gradeLabel(pct) {
+  if (pct >= 90) return 'O';
+  if (pct >= 80) return 'A+';
+  if (pct >= 70) return 'A';
+  if (pct >= 60) return 'B+';
+  if (pct >= 50) return 'B';
+  if (pct >= 40) return 'C';
+  return 'F';
+}
+
+function gradeBadge(grade) {
+  const map = { 'O':'grade-O', 'A+':'grade-Ap', 'A':'grade-A', 'B+':'grade-Bp', 'B':'grade-B', 'C':'grade-C', 'F':'grade-F' };
+  return `<span class="grade ${map[grade]||'grade-F'}">${grade||'F'}</span>`;
+}
+
+function attColor(pct) {
+  if (pct >= 75) return 'var(--green)';
+  if (pct >= 60) return 'var(--orange)';
+  return 'var(--red)';
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Close modal on overlay click
+document.querySelectorAll('.overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+
+function toast(msg, type = 'info') {
+  const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = (icons[type] || '') + '  ' + msg;
+  document.getElementById('toastStack').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+function logout() {
+  localStorage.removeItem('sms_token');
+  localStorage.removeItem('sms_user');
+  location.href = '/login.html';
+}
+
+// ═══════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════
+initUI();
+</script>
+</body>
+</html>
